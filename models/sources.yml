@@ -1,0 +1,15 @@
+version: 2
+
+sources:
+  - name: procurement_raw
+    database: Procurement
+    schema: dbo
+    tables:
+      - name: cd
+      - name: cx
+      - name: mdb
+      - name: mm
+      - name: mobo15
+      - name: mobo25
+      - name: ms
+      - name: si

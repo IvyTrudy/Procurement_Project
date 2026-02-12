@@ -1,0 +1,208 @@
+version: 2
+
+models:
+  - name: stg_cx
+    description: "Staging model for currency exchange rates"
+    columns:
+      - name: sid
+        description: "Surrogate primary key for exchange rate record"
+        tests:
+          - not_null
+          - unique
+
+      - name: fm_cur
+        description: "Source currency code (ISO-like)"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['AUD', 'GHS', 'KES', 'NGN', 'SCR', 'TZS', 'UGX', 'ZAR', 'USD', 'GBP', 'EUR']
+
+      - name: to_cur
+        description: "Target currency code"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['GBP', 'USD']
+
+      - name: rate
+        description: "Exchange rate from fm_cur to to_cur"
+        tests:
+          - not_null
+
+  - name: stg_cd
+    description: "Staging model for country reference data"
+    columns:
+      - name: country_id
+        tests:
+          - not_null
+          - unique
+
+      - name: country
+        tests:
+          - not_null
+
+  - name: stg_mdb
+    description: "Staging model for items list and their associated company id"
+    columns:
+      - name: mpn
+        description: "Manufacturer part number"
+        tests:
+          - not_null   # remove if MPN can be missing
+
+      - name: item_no
+        tests:
+          - not_null
+
+      - name: company_id
+        tests:
+          - not_null
+
+      - name: item_description
+        tests:
+          - not_null
+
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: ['company_id', 'item_no']
+
+  - name: stg_si
+    description: "Staging model for sites, currency and country"
+    columns:
+      - name: id
+        tests:
+          - not_null
+          - unique
+
+      - name: site
+        tests:
+          - not_null
+          - unique
+
+      - name: site_name
+        tests:
+          - not_null
+        # I'd avoid unique here unless you're sure
+
+      - name: site_cur
+        tests:
+          - not_null
+
+      - name: country_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_cd')
+              field: country_id
+
+  - name: stg_ms
+    description: "Staging model for minimum stock levels, reorder points, and maximum levels for items at various sites."
+    columns:
+      - name: site
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_si')
+              field: site
+
+      - name: item_no
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_mdb')
+              field: item_no
+
+      - name: minimum_level
+        tests:
+          - not_null
+
+      - name: reorder_point
+        tests:
+          - not_null
+
+      - name: fixed_lot
+        tests:
+          - not_null
+
+      - name: maximum_level
+        tests:
+          - not_null
+
+      - name: deletion_indicator
+        tests:
+          - not_null
+
+      - name: item_status
+        tests:
+          - not_null
+
+      - name: mrp_type
+        tests:
+          - not_null
+
+      - name: lot_size
+        tests:
+          - not_null
+
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: ['site', 'item_no']
+
+  - name: stg_mobo15
+    description: "Staging model for inventory movements/events."
+    columns:
+      - name: movement_id
+        tests:
+          - not_null
+          - unique
+
+      - name: posting_date
+        tests:
+          - not_null
+
+      - name: site
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_si')
+              field: site
+
+      - name: item_no
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_mdb')
+              field: item_no
+
+      - name: mt
+        tests:
+          - not_null
+
+      - name: quantity
+        tests:
+          - not_null
+
+  - name: stg_mobo25
+    description: "Staging model for current inventory positions by item and site."
+    columns:
+      - name: site
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_si')
+              field: site
+
+      - name: item_no
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_mdb')
+              field: item_no
+
+      - name: currency
+        tests:
+          - not_null
+
+      - name: qty_on_hand_total
+        tests:
+          - not_null
+

@@ -1,0 +1,19 @@
+# dbt
+target/
+dbt_packages/
+logs/
+
+# profiles / secrets
+profiles.yml
+.env
+.env.*
+**/*.pem
+**/*.key
+# Python / OS
+__pycache__/
+.venv/
+*.pyc
+.DS_Store
+# IDE
+.idea/
+.vscode/
